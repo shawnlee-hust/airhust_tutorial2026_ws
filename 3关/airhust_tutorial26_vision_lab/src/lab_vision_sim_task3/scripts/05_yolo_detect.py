@@ -64,16 +64,21 @@ def detect_objects(model, image, conf=CONF, iou=IOU):
     """
 
     detections = []
-    """————————————————————————————填空—————————————————————————————————
-    
+    r = model.predict(image, conf=conf, iou=iou, verbose=False)[0]
+    h, w = image.shape[:2]
+    for i in range(len(r.boxes)):
+        x1, y1, x2, y2 = r.boxes.xyxy[i].tolist()
+        cls_id = int(r.boxes.cls[i].item())
+        cf = float(r.boxes.conf[i].item())
 
-
-
-    
-       ————————————————————————————填空———————————————————————————————— """
-
+    detections.append({
+            "cls_id": cls_id,
+            "cls_name": r.names[cls_id],
+            "conf": cf,
+            "xyxy": (x1, y1, x2, y2),
+            "center": ((x1 + x2) / 2 / w, (y1 + y2) / 2 / h),
+        })
     return detections
-
 
 def annotate(image, detections):
     """把检测框、类别和置信度画到图上，返回新图。"""

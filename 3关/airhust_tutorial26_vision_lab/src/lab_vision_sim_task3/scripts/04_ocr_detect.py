@@ -68,11 +68,7 @@ def read_text(image):
     """
     config = "--psm %d" % PSM
     text = ""
-    """ ————————————————————————————填空—————————————————————————————————
-
-                这里只要填一行，cv简单吧孩子，和我一起，成为调包侠吧
-
-        ————————————————————————————填空————————————————————————————————— """
+    pytesseract.image_to_string(image, lang=LANG, config=config)
     return text
 
 

@@ -51,13 +51,11 @@ def color_mask(image, lower, upper):
     开运算去掉毛刺，闭运算补上圆里的小洞。
     """
     mask = cv2.inRange(image, np.array(lower), np.array(upper))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
 
-    """ ————————————————————————————填空—————————————————————————————————
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
 
-
-
-
-        ————————————————————————————填空————————————————————————————————— """
     return mask
 
 
@@ -69,11 +67,14 @@ def find_blobs(mask, min_area=MIN_AREA):
     """
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     blobs = []
-    """ ————————————————————————————填空—————————————————————————————————
-    
 
-    
-        ————————————————————————————填空————————————————————————————————— """
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+        if area < MIN_AREA:
+            continue
+        (cx, cy), r = cv2.minEnclosingCircle(cnt)
+        blobs.append((cx, cy, r, area))
+
     return blobs
 
 
@@ -95,11 +96,10 @@ results = []
 
 for name, (lower, upper) in COLOR_RANGES.items():
     mask = color_mask(image, lower, upper)
-    """ ————————————————————————————填空—————————————————————————————————
-    
-
-    
-        ————————————————————————————填空————————————————————————————————— """
+    blobs = find_blobs(mask)
+    for b in blobs:
+        cx, cy, r, area = b
+        results.append({"color": name, "center": (int(cx), int(cy)), "radius": int(r), "area": area})
     
 
 print("共检测到 %d 个色块" % len(results))

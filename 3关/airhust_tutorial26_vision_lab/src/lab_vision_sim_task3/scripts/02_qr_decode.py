@@ -50,13 +50,10 @@ def decode_qr(image):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     results = []
 
-    """ ————————————————————————————填空—————————————————————————————————
-
-
-
-
-
-        ————————————————————————————填空————————————————————————————————— """
+    text, points, _ = detector.detectAndDecode(gray)
+    if text:
+        pts = points.reshape(4, 2)
+        results.append({"text": text, "points": pts})
    
     return results
 
