@@ -192,3 +192,58 @@ bool hover(float time_duration)
     }
     return false;
 }
+
+//prepare
+//zenmepanduannishizhenhaishishunshizhen
+bool circle_inited = false;
+float prev_phi = 0;
+float total_angle = 0;
+float circle_radius = 1.0;
+int circle_laps = 2;
+float circle_radius_k = 1.0;
+float circle_delta = 0.2;
+float circle_cx = 0.0;
+float circle_cy = -1.0;
+
+bool circle_fly(float r, float delta)
+{
+    float dx = local_pos.pose.pose.position.x - init_position_x_take_off - circle_cx;
+    float dy = local_pos.pose.pose.position.y - init_position_y_take_off - circle_cy;
+    float phi = atan2(dy, dx);
+
+	if (!circle_inited)
+	{
+		prev_phi = phi;
+		total_angle = 0;
+		circle_inited = true;
+	}
+	float d= phi - prev_phi;
+	if (d > M_PI) d -= 2 * M_PI;
+	if (d < -M_PI) d += 2 * M_PI;
+	total_angle += d;
+	prev_phi = phi;
+
+	float real_r = sqrt(dx * dx + dy * dy);
+	float target_r = r + circle_radius_k * (r - real_r);
+	float theta = phi + delta;
+	float tx = circle_cx + target_r * cos(theta);
+	float ty = circle_cy + target_r * sin(theta);
+
+	setpoint_raw.type_mask = 8 + 16 + 32 + 64 + 128 + 256 + 512 + 2048;
+	setpoint_raw.coordinate_frame = 1;
+	setpoint_raw.position.x = tx + init_position_x_take_off;
+	setpoint_raw.position.y = ty + init_position_y_take_off;
+	setpoint_raw.position.z = ALTITUDE + init_position_z_take_off;
+	setpoint_raw.yaw = theta + M_PI / 2;
+
+    ROS_INFO("total = %.1f deg", total_angle * 180.0 / M_PI);
+
+	if (fabs(total_angle) >= circle_laps * 2 * M_PI - 10 * M_PI / 180)
+	{
+		ROS_INFO("circle done");
+		circle_inited = false;
+		total_angle = 0;
+		return true;
+	}
+    return false;
+}

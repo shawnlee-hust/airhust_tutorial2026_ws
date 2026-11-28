@@ -49,6 +49,10 @@ int main(int argc, char **argv)
 
   nh.param<float>("err_max", err_max, 0);
   nh.param<float>("if_debug", if_debug, 0);
+  nh.param<float>("circle_radius", circle_radius, 1.0);
+  nh.param<float>("circle_delta", circle_delta, 0.2);
+  nh.param<int>("circle_laps", circle_laps, 1);
+  nh.param<float>("circle_radius_k", circle_radius_k, 1.0);
   print_param();
 
   
@@ -146,23 +150,35 @@ int main(int argc, char **argv)
         }
         break;
 
-      //世界系前进
+      //gotobegin
       case 2:
-        if (mission_pos_cruise(4.0, 0.0, ALTITUDE, 1.57, err_max))
+      {
+        float sx = circle_cx + circle_radius;
+        float sy = circle_cy;
+        if(mission_pos_cruise(sx, sy, ALTITUDE, 0, err_max))
         {
           mission_num = 3;
           last_request = ros::Time::now();
         }
         break;
-    
-      //机体系右移
+      }
+      //circle
       case 3:
-        if(current_position_cruise(0.0, -4.0, ALTITUDE, -1.57, err_max))
+        if (circle_fly(circle_radius, circle_delta))
         {
           mission_num = 4;
           last_request = ros::Time::now();
         }
+        else if (ros::Time::now() - last_request > ros::Duration(120.0))
+        {
+          ROS_WARN("circle timeout");
+          circle_inited = false;
+          total_angle = 0;
+          mission_num = 4;
+          last_request = ros::Time::now();
+        }
         break;
+    
 
       //悬停
       case 4:
